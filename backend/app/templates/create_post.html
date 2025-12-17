@@ -1,0 +1,124 @@
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Создать пост</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 700px; 
+            margin: 0 auto; 
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .back-link { 
+            display: inline-block; 
+            margin-bottom: 20px; 
+            color: #f78fb3; 
+            text-decoration: none;
+            font-size: 14px;
+        }
+        h1 { 
+            color: #2c3e50; 
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+        .form-group { margin-bottom: 20px; }
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: bold;
+            color: #34495e;
+        }
+        input, textarea { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #ddd; 
+            border-radius: 4px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+        textarea { 
+            height: 250px; 
+            resize: vertical;
+        }
+        .btn { 
+            padding: 12px 25px; 
+            background: #f78fb3; 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .error { 
+            background: #ffe6e6; 
+            color: #c62828; 
+            padding: 12px; 
+            border-radius: 4px; 
+            margin: 15px 0; 
+        }
+        .warning { 
+            background: #fff3cd; 
+            color: #856404; 
+            padding: 15px; 
+            border-radius: 4px; 
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Назад к списку постов</a>
+        
+        <h1>Создать новый пост</h1>
+        
+        {% if current_user %}
+        <form method="POST" action="/posts/create">
+            <div class="form-group">
+                <label for="title">Заголовок:</label>
+                <input type="text" id="title" name="title" required 
+                       placeholder="Введите заголовок поста"
+                       maxlength="200"
+                       value="{{ title|default('') }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="content">Содержание:</label>
+                <textarea id="content" name="content" required 
+                          placeholder="Введите содержание поста..."
+                          maxlength="10000">{{ content|default('') }}</textarea>
+            </div>
+            
+            <button type="submit" class="btn">Опубликовать пост</button>
+        </form>
+        {% else %}
+        <div class="warning">
+            <h3>Вы не авторизованы</h3>
+            <p>Чтобы создать пост, вам нужно войти в систему.</p>
+            <div style="margin-top: 15px;">
+                <a href="/login" style="background: #f78fb3; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none; margin-right: 10px;">
+                    Войти
+                </a>
+                <a href="/register" style="background: #f78fb3; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none;">
+                    Зарегистрироваться
+                </a>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+    </div>
+</body>
+</html>

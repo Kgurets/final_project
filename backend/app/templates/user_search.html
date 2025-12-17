@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Поиск пользователей</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <style>
+        body { 
+            font-family: Arial; 
+            margin: 20px; 
+            background: #f5f5f5; 
+        }
+        .navbar {
+            background: linear-gradient(135deg, #f5d7da 0%, #f8b3c0 100%);
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo { font-size: 24px; font-weight: bold; }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.2);
+            white-space: nowrap;
+        }
+        .container { 
+            max-width: 1000px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 25px; 
+            border-radius: 10px; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .search-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .search-input {
+            width: 70%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+        .btn { 
+            background: #f78fb3; 
+            color: white; 
+            padding: 10px 20px; 
+            text-decoration: none; 
+            border-radius: 5px; 
+            display: inline-block;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+        .user-card {
+            border: 1px solid #eee;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 5px;
+            border-left: 4px solid #f78fb3;
+        }
+        .auth-info {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        .auth-info a {
+            margin-left: 0 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">Блог платформа</div>
+        <div class="nav-links">
+            <a href="/">Главная</a>
+            <a href="/users/search">Поиск пользователей</a>
+            {% if current_user %}
+                <div class="auth-info">
+                    {{ current_user.login }}
+                    <a href="/logout" style="color: #ff6b6b; margin-left: 10px;">Выйти</a>
+                    <a href="/profile/{{ current_user.id }}" style="margin-left: 10px;">Профиль</a>
+                </div>
+            {% else %}
+                <a href="/login">Войти</a>
+                <a href="/register">Регистрация</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>Поиск пользователей</h1>
+        
+        <div class="search-box">
+            <form action="/users/search" method="GET">
+                <input type="text" name="q" class="search-input" placeholder="Поиск по имени или email..." value="{{ search_query }}">
+                <button type="submit" class="btn">Найти</button>
+            </form>
+        </div>
+        
+        {% if search_query %}
+            <h2>Результаты поиска ({{ users|length }})</h2>
+        {% else %}
+            <h2>Введите запрос для поиска</h2>
+        {% endif %}
+        
+        {% if users %}
+            {% for user in users %}
+            <div class="user-card">
+                <h3><a href="/profile/{{ user.id }}" style="color: #2c3e50; text-decoration: none;">
+                    {{ user.login }}
+                </a></h3>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+                <p><strong>Зарегистрирован:</strong> {{ user.created_at.strftime("%d.%m.%Y") if user.created_at else "" }}</p>
+                <a href="/profile/{{ user.id }}" class="btn" style="padding: 5px 15px; font-size: 0.9em; margin-top: 10px;">
+                    Перейти к профилю →
+                </a>
+            </div>
+            {% endfor %}
+        {% elif search_query %}
+            <div style="text-align: center; padding: 40px; background: #f9f9f9; border-radius: 10px;">
+                <h3>Пользователи не найдены</h3>
+                <p>Попробуйте изменить поисковый запрос</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+

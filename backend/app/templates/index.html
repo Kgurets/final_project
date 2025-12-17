@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Блог платформа</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <style>
+        body {
+            font-family: Arial;
+            margin: 20px;
+            background: #fff7fb;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #f78fb3 0%, #f5a8e8 100%);
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo { font-size: 24px; font-weight: bold; }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.2);
+            white-space: nowrap;
+        }
+        .container { 
+            max-width: 1000px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 25px; 
+            border-radius: 10px; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .post {
+            border-left: 4px solid #f78fb3;
+            border: 1px solid #eee; 
+            padding: 20px; 
+            margin: 15px 0; 
+            border-radius: 5px; 
+            transition: transform 0.2s;
+        }
+        .post h3 { margin-top: 0; color: #2c3e50; }
+        .post-meta { 
+            color: #666; 
+            font-size: 0.9em; 
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+        .btn {
+            background: #f78fb3;
+            color: white; 
+            padding: 10px 20px; 
+            text-decoration: none; 
+            border-radius: 5px; 
+            display: inline-block;
+            font-weight: bold;
+        }
+        .auth-info {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        .auth-info a {
+            margin-left: 0 !important;
+        }
+        .search-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .search-input {
+            width: 70%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">Блог платформа</div>
+        <div class="nav-links">
+            <a href="/">Главная</a>
+            <a href="/users/search">Поиск пользователей</a>
+            {% if current_user %}
+                <a href="/favorites">Избранное</a>
+            {% endif %}
+            {% if current_user %}
+                <div class="auth-info">
+                    {{ current_user.login }}
+                    <a href="/logout" style="color: #ff6b6b; margin-left: 10px;">Выйти</a>
+                    <a href="/profile/{{ current_user.id }}" style="margin-left: 10px;">Профиль</a>
+                </div>
+            {% else %}
+                <a href="/login">Войти</a>
+                <a href="/register">Регистрация</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>Блог платформа</h1>
+        
+        <div class="search-box">
+            <form action="/search" method="GET">
+                <input type="text" name="q" class="search-input" placeholder="Поиск по заголовку или тексту...">
+                <button type="submit" class="btn">Найти</button>
+            </form>
+        </div>
+        
+        {% if current_user %}
+        <p style="text-align: center; margin: 20px 0;">
+            <a href="/posts/create" class="btn" style="padding: 12px 25px; font-size: 16px;">
+                Создать новый пост
+            </a>
+        </p>
+        {% endif %}
+        
+        <h2>Все посты ({{ posts|length }})</h2>
+        
+        {% if posts %}
+            {% for post in posts %}
+            <div class="post">
+                <h3><a href="/posts/{{ post.id }}" style="color: #2c3e50; text-decoration: none;">
+                    {{ post.title }}
+                </a></h3>
+                <p>{{ post.content[:150] }}{% if post.content|length > 150 %}...{% endif %}</p>
+                <div class="post-meta">
+                    <span>
+                        <a href="/profile/{{ post.author_id }}" style="color: #f78fb3;">
+                            {{ post.author_name }}
+                        </a> 
+                        | 
+                        {% if post.formatted_date %}
+                            {{ post.formatted_date }}
+                        {% else %}
+                            {{ post.created_at[:10] }}
+                        {% endif %}
+                    </span>
+                    <a href="/posts/{{ post.id }}" class="btn" style="padding: 5px 15px; font-size: 0.9em;">
+                        Читать далее →
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 40px; background: #f9f9f9; border-radius: 10px;">
+                <h3>Пока нет постов</h3>
+                <p>Будьте первым, кто поделится своими мыслями!</p>
+                {% if current_user %}
+                    <a href="/posts/create" class="btn">Создать первый пост</a>
+                {% else %}
+                    <a href="/register" class="btn">Зарегистрируйтесь, чтобы создать пост</a>
+                {% endif %}
+            </div>
+        {% endif %}
+        
+        {% if total_pages and total_pages > 1 %}
+        <div style="margin-top: 30px; text-align: center;">
+            <div style="display: inline-flex; gap: 10px; align-items: center;">
+                {% if page > 1 %}
+                <a href="/?page={{ page - 1 }}" class="btn" style="padding: 8px 15px; font-size: 0.9em;">← Назад</a>
+                {% endif %}
+                
+                <span style="color: #666;">
+                    Страница {{ page }} из {{ total_pages }}
+                </span>
+                
+                {% if page < total_pages %}
+                <a href="/?page={{ page + 1 }}" class="btn" style="padding: 8px 15px; font-size: 0.9em;">Вперед →</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <div style="margin-top: 40px; text-align: center; color: #666; font-size: 14px;">
+            <p>Всего пользователей: {{ users_count|default(0) }} | Всего постов: {{ posts_count|default(0) }}</p>
+        </div>
+    </div>
+</body>
+</html>

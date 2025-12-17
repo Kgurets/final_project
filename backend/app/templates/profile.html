@@ -1,0 +1,196 @@
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Профиль {{ profile_user.login }}</title>
+    <style>
+        body { 
+            font-family: Arial; 
+            margin: 20px; 
+            background: #f5f5f5;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #f78fb3 0%, #f5a8e8 100%);
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo { font-size: 24px; font-weight: bold; }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.2);
+            white-space: nowrap;
+        }
+        .auth-info {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        .auth-info a {
+            margin-left: 0 !important;
+        }
+        .container {
+            max-width: 800px; 
+            margin: 0 auto;
+        }
+        .back { 
+            color: #f78fb3; 
+            text-decoration: none; 
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        .profile-header { 
+            background: white;
+            padding: 30px; 
+            border-radius: 10px; 
+            margin-bottom: 20px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .post-card { 
+            background: white;
+            border: 1px solid #ddd; 
+            padding: 15px; 
+            margin: 10px 0; 
+            border-radius: 5px; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .stats { 
+            display: flex; 
+            gap: 20px; 
+            margin: 15px 0; 
+        }
+        .stat { 
+            background: #f8f9fa; 
+            padding: 10px 15px; 
+            border-radius: 5px; 
+            text-align: center;
+            min-width: 100px;
+        }
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #f78fb3;
+        }
+        .edit-profile {
+            background: #f78fb3;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">Блог платформа</div>
+        <div class="nav-links">
+            <a href="/">Главная</a>
+            <a href="/users/search">Поиск пользователей</a>
+            {% if current_user %}
+                <a href="/favorites">Избранное</a>
+                <div class="auth-info">
+                    {{ current_user.login }}
+                    <a href="/logout" style="color: #ff6b6b; margin-left: 10px;">Выйти</a>
+                    <a href="/profile/{{ current_user.id }}" style="margin-left: 10px;">Профиль</a>
+                </div>
+            {% else %}
+                <a href="/login">Войти</a>
+                <a href="/register">Регистрация</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="container">
+        <a href="/" class="back">← Назад к постам</a>
+        
+        <div class="profile-header">
+        <h1>{{ profile_user.login }}</h1>
+        <p><strong>Email:</strong> {{ profile_user.email }}</p>
+        <p><strong>Зарегистрирован:</strong> {% if profile_user.created_at %}{{ profile_user.created_at.strftime("%d.%m.%Y") }}{% else %}Неизвестно{% endif %}</p>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-number">{{ post_count }}</div>
+                <div>Постов</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">{{ comment_count|default(0) }}</div>
+                <div>Комментариев</div>
+            </div>
+        </div>
+        
+        {% if current_user and current_user.id == profile_user.id %}
+        <a href="/profile/edit" class="edit-profile" style="text-decoration: none; display: inline-block;">Редактировать профиль</a>
+        {% endif %}
+    </div>
+    
+    <h2>Посты пользователя</h2>
+    {% if posts %}
+        {% for post in posts %}
+        <div class="post-card">
+            <h3 style="margin-top: 0;">
+                <a href="/posts/{{ post.id }}" style="color: #333; text-decoration: none;">
+                    {{ post.title }}
+                </a>
+            </h3>
+            <p>{{ post.content[:200] }}{% if post.content|length > 200 %}...{% endif %}</p>
+            <small style="color: #666;">
+                {% if post.formatted_date %}{{ post.formatted_date }}{% else %}{{ post.created_at[:10] }}{% endif %} | 
+                <a href="/posts/{{ post.id }}#comments" style="color: #f78fb3;">
+                    Комментарии
+                </a>
+            </small>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div style="text-align: center; padding: 30px; background: white; border-radius: 10px;">
+            <p style="color: #666;">Пользователь еще не создал постов.</p>
+        </div>
+    {% endif %}
+    
+    {% if comments and comments|length > 0 %}
+    <h2 style="margin-top: 30px;">Комментарии пользователя</h2>
+    <div style="margin-top: 20px;">
+        {% for comment in comments %}
+        <div class="post-card" style="margin-bottom: 15px;">
+            <p style="margin: 0 0 10px 0;">{{ comment.content[:150] }}{% if comment.content|length > 150 %}...{% endif %}</p>
+            <small style="color: #666;">
+                {% if comment.formatted_date %}{{ comment.formatted_date }}{% else %}{{ comment.created_at[:10] }}{% endif %} | 
+                <a href="/posts/{{ comment.post_id }}#comments" style="color: #f78fb3;">
+                    К посту: {{ comment.post_title }}
+                </a>
+            </small>
+        </div>
+        {% endfor %}
+        {% if comment_count > 20 %}
+        <p style="text-align: center; color: #666; margin-top: 15px;">
+            Показано 20 из {{ comment_count }} комментариев
+        </p>
+        {% endif %}
+    </div>
+    {% endif %}
+    </div>
+</body>
+</html>
